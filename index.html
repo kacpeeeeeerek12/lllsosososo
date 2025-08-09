@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Codzienny Cytat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#9fc6e2;
+      --navy:#1e3a8a;
+      --white:#ffffff;
+      --quote-grad-start:#3b5998;
+      --quote-grad-end:#5a8dee;
+      --container-w:600px;
+      --rounded:15px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;
+      font-family:Roboto,Arial,sans-serif;
+      background: linear-gradient(180deg,var(--bg) 0%, #cfe8f8 100%);
+      display:flex;align-items:center;justify-content:center;padding:40px;
+    }
+    .app{
+      width:90%;max-width:var(--container-w);
+      background:var(--white);border-radius:var(--rounded);
+      padding:20px;box-shadow:0px 4px 12px rgba(0,0,0,0.1);
+      color:var(--navy);overflow:hidden;
+      transform-origin:center;opacity:0;transform:translateY(12px) scale(.995);
+      animation:appIn .7s ease forwards;
+    }
+    @keyframes appIn{to{opacity:1;transform:none}}
+
+    header{ text-align:center;margin-bottom:10px }
+    h1{font-family:Pacifico, cursive;color:var(--navy);font-size:32px;margin:8px 0}
+    .subtitle{color:rgba(30,58,138,.8);font-size:13px}
+
+    .quote-box{
+      background:linear-gradient(135deg,var(--quote-grad-start),var(--quote-grad-end));
+      color:var(--white);padding:20px;border-radius:10px;min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;
+      font-size:18px;line-height:1.4;margin:14px 0;box-shadow:0 8px 20px rgba(58,88,160,.12);
+      transform:translateY(8px);opacity:0;animation:quoteIn .7s .15s ease forwards
+    }
+    @keyframes quoteIn{to{transform:none;opacity:1}}
+    .quote-ref{display:block;margin-top:10px;font-size:13px;opacity:.9}
+
+    .controls{display:flex;gap:12px;align-items:center;justify-content:center;margin:12px 0}
+    .btn{
+      background:linear-gradient(90deg,var(--quote-grad-start),var(--quote-grad-end));color:var(--white);border:none;padding:14px 24px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px;box-shadow:0 6px 16px rgba(58,88,160,.15);
+      transition:transform .18s ease,box-shadow .18s ease;outline:none;
+    }
+    .btn:active{transform:translateY(2px)}
+    .btn:disabled{background:#c4c4c4;cursor:not-allowed;box-shadow:none}
+
+    /* pulse */
+    .btn.pulse{animation:pulse 3.5s infinite}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+    .countdown{font-style:italic;color:var(--navy)}
+
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px}
+    .streak{font-weight:700}
+
+    .medals{margin-top:16px}
+    .medals table{width:100%;border-collapse:collapse;border:1px solid var(--navy)}
+    .medals th,.medals td{padding:8px;border:1px solid var(--navy);text-align:left}
+    .medals thead th{background:#e6f0ff;color:var(--navy);font-weight:700}
+    .medals tbody tr:nth-child(even){background:#f3f9ff}
+    .medals .current{font-weight:800;background:linear-gradient(90deg,#fff9e6,#eaf6ff)}
+
+    .history{margin-top:16px;border-top:1px solid rgba(30,58,138,.08);padding-top:12px}
+    .history h3{margin:6px 0}
+    .history-list{max-height:200px;overflow:auto;padding:10px;border-radius:8px;border:1px solid rgba(30,58,138,.08);background:#fff}
+    .history-item{font-size:14px;padding:8px 6px;border-bottom:1px dashed rgba(30,58,138,.05)}
+
+    footer{font-size:12px;text-align:center;color:rgba(30,58,138,.7);margin-top:12px}
+
+    @media (max-width:480px){h1{font-size:26px}.quote-box{font-size:16px}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <h1>Codzienny Cytat</h1>
+      <div class="subtitle">Losuj cytat z Pisma Świętego — jeden raz dziennie. Passa nalicza dni z rzędu.</div>
+    </header>
+
+    <main>
+      <div class="quote-box" id="quoteBox">
+        <div>
+          <div id="quoteText">Kliknij „Losuj Cytat”, aby otrzymać dzisiejszy cytat.</div>
+          <div class="quote-ref" id="quoteRef"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="drawBtn" class="btn pulse">Losuj Cytat</button>
+      </div>
+
+      <div class="meta">
+        <div class="streak">Passa: <span id="streak">0</span> dni</div>
+        <div class="countdown" id="countdown" style="min-width:200px">Nie losowano jeszcze</div>
+      </div>
+
+      <div class="medals">
+        <h3>Twoje Medale</h3>
+        <table>
+          <thead><tr><th>Medal</th><th>Progi (dni)</th></tr></thead>
+          <tbody id="medalTable">
+            <!-- wypełniane JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="history">
+        <h3>Historia cytatów</h3>
+        <div class="history-list" id="historyList">Brak zapisanych cytatów.</div>
+      </div>
+    </main>
+
+    <footer>Wszystkie dane przechowywane lokalnie w przeglądarce. Działa offline.</footer>
+  </div>
+
+  <script>
+    // --- DANE: 100 cytatów (tekst w języku polskim z odwołaniem do księgi i rozdz/wers) ---
+    const QUOTES = [
+      {text: 'Bóg jest miłością.', ref: '1 Jana 4:8'},
+      {text: 'Pan jest moim pasterzem, niczego mi nie braknie.', ref: 'Psalm 23:1-2'},
+      {text: 'Wszystko mogę w Tym, który mnie umacnia.', ref: 'List do Filipian 4:13'},
+      {text: 'Niech będzie wolna wola twoja.', ref: 'Ewangelia Mateusza 6:10'},
+      {text: 'Miłuj bliźniego swego jak siebie samego.', ref: 'Ewangelia Mateusza 22:39'},
+      {text: 'Proście, a będzie wam dane; szukajcie, a znajdziecie.', ref: 'Ewangelia Mateusza 7:7'},
+      {text: 'Prawda was wyzwoli.', ref: 'Ewangelia Jana 8:32'},
+      {text: 'Pan jest światłem moim i zbawieniem moim.', ref: 'Psalm 27:1'},
+      {text: 'Ufaj Panu z całego serca.', ref: 'Przysłów 3:5'},
+      {text: 'Albowiem gdzie jest skarb twój, tam będzie i serce twoje.', ref: 'Ewangelia Mateusza 6:21'},
+      {text: 'Nie lękaj się, bo ja jestem z tobą.', ref: 'Księga Izajasza 41:10'},
+      {text: 'Szukajcie najpierw Królestwa Bożego.', ref: 'Ewangelia Mateusza 6:33'},
+      {text: 'Pan daje siłę zmęczonemu.', ref: 'Księga Izajasza 40:29'},
+      {text: 'Wybaczajcie, a będzie wam przebaczone.', ref: 'Ewangelia Łukasza 6:37'},
+      {text: 'Nie sądźcie, abyście nie byli sądzeni.', ref: 'Ewangelia Mateusza 7:1'},
+      {text: 'Wszystko ma swój czas.', ref: 'Księga Koheleta 3:1'},
+      {text: 'Serce rozradowane jest dobrym lekarstwem.', ref: 'Przysłów 17:22'},
+      {text: 'Pan błogosławi bojowi twemu.', ref: 'Księga Jozuego 1:9'},
+      {text: 'Miłosierdzie pragnie, a nie ofiary.', ref: 'Ewangelia Mateusza 9:13'},
+      {text: 'Bóg zna twoje drogi.', ref: 'Psalm 139:3'},
+      {text: 'On uzdrawia złamanych na duchu.', ref: 'Psalm 147:3'},
+      {text: 'Dajcie a będzie wam dane.', ref: 'Ewangelia Łukasza 6:38'},
+      {text: 'Niechaj twoje serce się nie trwoży.', ref: 'Ewangelia Jana 14:1'},
+      {text: 'Bądźcie mocni i mężni.', ref: 'Księga Jozuego 1:6'},
+      {text: 'Chleb nasz powszedni daj nam dzisiaj.', ref: 'Modlitwa Pańska'},
+      {text: 'Niech będzie pokój w domu twym.', ref: 'Psalm 122:7'},
+      {text: 'Słowa twoje są dla mnie światłem.', ref: 'Psalm 119:105'},
+      {text: 'Pan jest blisko skruszonych w sercu.', ref: 'Psalm 34:18'},
+      {text: 'Kto trwa we Mnie, przynosi owoc obfity.', ref: 'Ewangelia Jana 15:5'},
+      {text: 'Bóg jest naszą ucieczką i mocą.', ref: 'Psalm 46:2'},
+      {text: 'Czemu się boisz, mała trzódko?', ref: 'Ewangelia Mateusza 8:26'},
+      {text: 'Służcie Panu z weselem.', ref: 'Psalm 100:2'},
+      {text: 'Niech się nie trwoży serce wasze.', ref: 'Ewangelia Jana 14:27'},
+      {text: 'Miłość cierpliwa jest, miłość łaskawa jest.', ref: '1 List do Koryntian 13:4'},
+      {text: 'Bóg daje mądrość.', ref: 'List Jakuba 1:5'},
+      {text: 'Gdy idę doliną cienia śmierci, nie boję się złego.', ref: 'Psalm 23:4'},
+      {text: 'Pan uzdrawia i ratuje.', ref: 'Psalm 103:3'},
+      {text: 'Przyjdźcie do mnie wszyscy spracowani.', ref: 'Ewangelia Mateusza 11:28'},
+      {text: 'Słudzy Boży powinni być roztropni.', ref: 'Ewangelia Mateusza 10:16'},
+      {text: 'Pan jest sprawiedliwy we wszystkich drogach swych.', ref: 'Psalm 145:17'},
+      {text: 'Nie chodź w gniewie długo.', ref: 'Efezjan 4:26'},
+      {text: 'Królestwo Boże jest wśród was.', ref: 'Ewangelia Łukasza 17:21'},
+      {text: 'Daj mi serce czyste, o Boże.', ref: 'Psalm 51:10'},
+      {text: 'Wiedząc, że wszystko działa ku dobremu.', ref: 'List do Rzymian 8:28'},
+      {text: 'Zaufaj Panu i czyń dobrze.', ref: 'Psalm 37:3'},
+      {text: 'Bądźcie jeden dla drugiego wsparciem.', ref: 'List do Hebrajczyków 10:24'},
+      {text: 'Pan napełnia głodnych dobrami.', ref: 'Psalm 107:9'},
+      {text: 'Nie troszczcie się o jutro.', ref: 'Ewangelia Mateusza 6:34'},
+      {text: 'Jezus jest drogą, prawdą i życiem.', ref: 'Ewangelia Jana 14:6'},
+      {text: 'Błogosławieni cisi, albowiem oni na własność posiądą ziemię.', ref: 'Ewangelia Mateusza 5:5'},
+      {text: 'Pan zna drogę sprawiedliwych.', ref: 'Psalm 1:6'},
+      {text: 'Gdzie dwaj albo trzej zgromadzeni są...', ref: 'Ewangelia Mateusza 18:20'},
+      {text: 'Bóg przemawia w ciszy.', ref: 'Księga Królewska 1 Krl 19:12'},
+      {text: 'Niech nikt nie gardzi twoją młodością.', ref: '1 List do Tymoteusza 4:12'},
+      {text: 'Pan podnosi pokornych.', ref: 'Psalm 147:6'},
+      {text: 'Twoje grzechy są przebaczone.', ref: 'Ewangelia Marka 2:5'},
+      {text: 'Dziękujcie we wszystkim.', ref: '1 Tesaloniczan 5:18'},
+      {text: 'Miłość nie zazdrości, nie szuka poklasku.', ref: '1 Kor 13'},
+      {text: 'Strzeż swego serca ponad wszystko, co się strzeże.', ref: 'Przysłów 4:23'},
+      {text: 'Pan jest moją siłą i tarczą.', ref: 'Psalm 28:7'},
+      {text: 'Nie bój się mała trzódko — łagodnie mówi Pan.', ref: 'Łk 12:32'},
+      {text: 'Pan da wam pokój na zawsze.', ref: 'Księga Izajasza 54:10'},
+      {text: 'Gdzie miłość, tam i Bóg.', ref: '1 Jana 4:12'},
+      {text: 'Wszystko ma swoje piękno w czasie.', ref: 'Kohelet 3:11'},
+      {text: 'Pracuj jak dla Pana, nie jak dla ludzi.', ref: 'List do Kolosan 3:23'},
+      {text: 'Błogosławieni miłosierni.', ref: 'Ewangelia Mateusza 5:7'},
+      {text: 'Pan strzeże twoich kroków.', ref: 'Psalm 121:3'},
+      {text: 'Niech twoje słowa będą tak, tak; nie, nie.', ref: 'Ewangelia Mateusza 5:37'},
+      {text: 'Kto sieje w łzach, żąć będzie z radością.', ref: 'Psalm 126:5'},
+      {text: 'Pan jest wierny swoim obietnicom.', ref: 'List do Hebrajczyków 10:23'},
+      {text: 'Dajcie chleb głodnym, wody odwodnionym.', ref: 'Przysłów 31:20'},
+      {text: 'Pan nas zawoła po imieniu.', ref: 'Ewangelia Jana 10:3'},
+      {text: 'Pan umacnia tych, którzy czekają na niego.', ref: 'Księga Izajasza 40:31'},
+      {text: 'Bóg jest sprawiedliwy i miłosierny.', ref: 'Psalm 116:5'},
+      {text: 'Niech wasze serca się nie trwożą.', ref: 'J 14:27'},
+      {text: 'Panu oddaj chwałę i radość.', ref: 'Psalm 149:4'},
+      {text: 'Pan przyjdzie z pomocą tym, którzy go proszą.', ref: 'Ewangelia Łukasza 18:7'},
+      {text: 'Nie pozwól, aby zło zwyciężyło dobro.', ref: 'Rzymian 12:21'},
+      {text: 'Pan prowadzi ubogich sprawiedliwie.', ref: 'Psalm 25:9'},
+      {text: 'Bądź pokorny wobec innych.', ref: 'List do Filipian 2:3'},
+      {text: 'Pan w swej dobroci daje łaskę.', ref: 'Tytusa 3:5'},
+      {text: 'Wspierajcie się nawzajem modlitwą.', ref: 'Jakuba 5:16'},
+      {text: 'Pan jest źródłem mądrości.', ref: 'Przysłów 2:6'},
+      {text: 'Niech miłość wasza będzie bez obłudy.', ref: 'Rzymian 12:9'},
+      {text: 'Pan jest blisko skruszonych.', ref: 'Psalm 34:18'},
+      {text: 'Pan da wam odpocznienie.', ref: 'Mateusz 11:29'},
+      {text: 'Trwaj w nadziei i wierze.', ref: 'Rzymian 12:12'},
+      {text: 'Pan rozjaśnia nasze drogi.', ref: 'Psalm 119:105'},
+      {text: 'Szukajcie sprawiedliwości, a Bóg was wywyższy.', ref: 'Izajasz 56:1'},
+      {text: 'Pan jest z tobą na zawsze.', ref: 'Mateusz 28:20'},
+      {text: 'Jezus jest pierwszym i ostatnim.', ref: 'Objawienie 1:17-18'},
+      {text: 'Bóg zna twoje troski i je niesie.', ref: 'Psalm 55:22'},
+      {text: 'Trwajcie w ufności wobec Boga.', ref: 'Hebrajczyków 11:1'},
+      {text: 'Pan wysłucha modlitwę pokornych.', ref: 'Psalm 34:17'},
+      {text: 'Wierzymy nie widząc, lecz ufamy.', ref: '1 Piotra 1:8'},
+      {text: 'Bądźcie światłem dla świata.', ref: 'Mateusz 5:14'},
+      {text: 'Niech serce twoje znajdzie pokój w Panu.', ref: 'Psalm 4:8'},
+      {text: 'Pan obdarowuje darem ducha.', ref: 'Dzieje Apostolskie 2:38'},
+      {text: 'Niech łaska Pana was prowadzi.', ref: '2 Tesaloniczan 2:16'}
+    ];
+
+    // Medal thresholds
+    const MEDALS = [
+      {name:'Brązowy', days:2, tag:'🥉'},
+      {name:'Miedziany', days:5, tag:'🏅'},
+      {name:'Złoty', days:10, tag:'🥇'},
+      {name:'Szmaragdowy', days:15, tag:'💚'},
+      {name:'Platynowy', days:20, tag:'⚪'},
+      {name:'Oksynowy', days:25, tag:'🔷'},
+      {name:'Diamentowy', days:27, tag:'💎'},
+      {name:'Medal Legendy', days:30, tag:'🏆'},
+      {name:'Tytanowy', days:35, tag:'🛡️'}
+    ];
+
+    // DOM
+    const drawBtn = document.getElementById('drawBtn');
+    const quoteText = document.getElementById('quoteText');
+    const quoteRef = document.getElementById('quoteRef');
+    const streakEl = document.getElementById('streak');
+    const countdownEl = document.getElementById('countdown');
+    const medalTable = document.getElementById('medalTable');
+    const historyList = document.getElementById('historyList');
+
+    // localStorage keys
+    const LS = {
+      lastDrawDate: 'cd_lastDrawDate',
+      lastQuoteIndex: 'cd_lastQuoteIndex',
+      streak: 'cd_streak',
+      history: 'cd_history'
+    };
+
+    function getTodayKey(){
+      // date key in format YYYY-MM-DD according to browser local timezone
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadState(){
+      const lastDrawDate = localStorage.getItem(LS.lastDrawDate);
+      const lastQuoteIndex = localStorage.getItem(LS.lastQuoteIndex);
+      const streak = parseInt(localStorage.getItem(LS.streak)||'0',10);
+      const history = JSON.parse(localStorage.getItem(LS.history)||'[]');
+      return {lastDrawDate,lastQuoteIndex: lastQuoteIndex!==null?parseInt(lastQuoteIndex,10):null,streak,history};
+    }
+
+    function saveState(state){
+      if(state.lastDrawDate!==undefined) localStorage.setItem(LS.lastDrawDate,state.lastDrawDate);
+      if(state.lastQuoteIndex!==undefined) localStorage.setItem(LS.lastQuoteIndex,state.lastQuoteIndex);
+      if(state.streak!==undefined) localStorage.setItem(LS.streak,String(state.streak));
+      if(state.history!==undefined) localStorage.setItem(LS.history,JSON.stringify(state.history));
+    }
+
+    function daysBetween(a,b){
+      // a,b are date strings YYYY-MM-DD
+      const da = new Date(a+'T00:00:00');
+      const db = new Date(b+'T00:00:00');
+      const diff = Math.floor((Date.UTC(db.getFullYear(),db.getMonth(),db.getDate()) - Date.UTC(da.getFullYear(),da.getMonth(),da.getDate())) / (1000*60*60*24));
+      return diff;
+    }
+
+    function getNextMidnightMs(){
+      // next midnight according to browser local timezone
+      const now = new Date();
+      const n = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0,0);
+      return n.getTime();
+    }
+
+    function updateCountdown(){
+      const state = loadState();
+      const lastDraw = state.lastDrawDate;
+      if(!lastDraw){ countdownEl.textContent = 'Nie losowano jeszcze'; return; }
+      const nextMs = getNextMidnightMs();
+      const diff = nextMs - Date.now();
+      if(diff<=0){ countdownEl.textContent = 'Możesz losować!'; drawBtn.disabled=false; drawBtn.classList.add('pulse'); return; }
+      drawBtn.disabled=true; drawBtn.classList.remove('pulse');
+      const h = String(Math.floor(diff/3600000)).padStart(2,'0');
+      const m = String(Math.floor(diff%3600000/60000)).padStart(2,'0');
+      const s = String(Math.floor(diff%60000/1000)).padStart(2,'0');
+      countdownEl.textContent = `Następne losowanie za: ${h}:${m}:${s} (strefa lokalna)`;
+    }
+
+    function renderMedalTable(currentStreak){
+      medalTable.innerHTML='';
+      MEDALS.forEach(m=>{
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td'); td1.textContent = `${m.tag} ${m.name}`;
+        const td2 = document.createElement('td'); td2.textContent = `${m.days} dni`;
+        tr.appendChild(td1);tr.appendChild(td2);
+        if(currentStreak>=m.days){ tr.classList.add('current'); }
+        medalTable.appendChild(tr);
+      });
+    }
+
+    function renderHistory(){
+      const state = loadState();
+      const hist = state.history || [];
+      if(hist.length===0){ historyList.innerHTML='Brak zapisanych cytatów.'; return; }
+      historyList.innerHTML='';
+      hist.slice().reverse().forEach(h=>{
+        const div = document.createElement('div'); div.className='history-item';
+        div.textContent = `${h.date} — ${h.text} (${h.ref})`;
+        historyList.appendChild(div);
+      });
+    }
+
+    function chooseQuoteAvoidRepeat(lastIndex){
+      if(QUOTES.length===0) return null;
+      let idx = Math.floor(Math.random()*QUOTES.length);
+      if(lastIndex===null) return idx;
+      if(QUOTES.length===1) return idx;
+      // Avoid repeating the same quote as last time
+      let attempts=0;
+      while(idx===lastIndex && attempts<20){ idx = Math.floor(Math.random()*QUOTES.length); attempts++; }
+      if(idx===lastIndex){ // fallback: pick neighbor
+        idx = (lastIndex+1)%QUOTES.length;
+      }
+      return idx;
+    }
+
+    function computeMedalByStreak(streak){
+      // returns highest medal achieved or null
+      const achieved = MEDALS.filter(m=>streak>=m.days).sort((a,b)=>b.days-a.days);
+      return achieved.length?achieved[0]:null;
+    }
+
+    // initial render
+    (function init(){
+      const state = loadState();
+      streakEl.textContent = state.streak || 0;
+      if(state.lastQuoteIndex!==null && state.lastQuoteIndex!==undefined){
+        const q = QUOTES[state.lastQuoteIndex];
+        quoteText.textContent = q.text;
+        quoteRef.textContent = q.ref;
+      }
+      renderMedalTable(state.streak||0);
+      renderHistory();
+      updateCountdown();
+      // update countdown every second
+      setInterval(updateCountdown,1000);
+    })();
+
+    drawBtn.addEventListener('click',()=>{
+      const today = getTodayKey();
+      const state = loadState();
+      // check if already drawn today
+      if(state.lastDrawDate===today){
+        alert('Dzisiaj już losowano cytat. Spróbuj jutro.');
+        return;
+      }
+
+      // compute streak
+      let newStreak = 1;
+      if(state.lastDrawDate){
+        const diffDays = daysBetween(state.lastDrawDate, today);
+        if(diffDays===1){
+          newStreak = (state.streak||0) + 1;
+        } else if(diffDays===0){
+          newStreak = state.streak||1; // same day (shouldn't be)
+        } else {
+          // user pominął przynajmniej jeden dzień => reset do 1
+          newStreak = 1;
+        }
+      }
+
+      // choose quote avoiding repeat of last
+      const idx = chooseQuoteAvoidRepeat(state.lastQuoteIndex);
+      const chosen = QUOTES[idx];
+
+      // update UI
+      quoteText.textContent = chosen.text;
+      quoteRef.textContent = chosen.ref;
+      streakEl.textContent = newStreak;
+
+      // update history
+      const hist = state.history||[];
+      hist.push({date: today, text: chosen.text, ref: chosen.ref});
+
+      // save state
+      saveState({lastDrawDate: today, lastQuoteIndex: idx, streak: newStreak, history: hist});
+
+      // render medal table and history
+      renderMedalTable(newStreak);
+      renderHistory();
+
+      // visual pulse and micro animation
+      quoteBoxAnim();
+      updateCountdown();
+
+      const achieved = computeMedalByStreak(newStreak);
+      if(achieved){
+        // notify if newly achieved (simple check: was not achieved before)
+        const previousBest = MEDALS.slice().reverse().find(m=> (state.streak||0) >= m.days );
+        const prevDays = previousBest?previousBest.days:0;
+        if(achieved.days>prevDays){
+          setTimeout(()=>{ alert(`Gratulacje! Zdobyłeś medal: ${achieved.tag} ${achieved.name} (passa ${achieved.days} dni)`); },300);
+        }
+      }
+    });
+
+    function quoteBoxAnim(){
+      const box = document.getElementById('quoteBox');
+      box.animate([
+        { transform: 'translateY(0) scale(1)', boxShadow: '0 8px 20px rgba(58,88,160,.12)' },
+        { transform: 'translateY(-6px) scale(1.01)', boxShadow: '0 18px 30px rgba(58,88,160,.16)' },
+        { transform: 'translateY(0) scale(1)', boxShadow: '0 8px 20px rgba(58,88,160,.12)' }
+      ],{ duration: 600, easing: 'ease-out' });
+    }
+
+    // Extra: allow developer to reset storage via console
+    console.info('Codzienny Cytat - aplikacja załadowana. Aby zresetować storagę: localStorage.clear()');
+  </script>
+</body>
+</html>
